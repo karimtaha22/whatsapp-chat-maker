@@ -1,6 +1,6 @@
 /* صانع الشات — service worker (v9)
    Everything is precached on install so the app runs fully offline after the first load. */
-const CACHE = 'chat-maker-v9-1';
+const CACHE = 'chat-maker-v9-2';
 const ASSETS = [
   './',
   './index.html',
