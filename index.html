@@ -178,6 +178,12 @@ html{background:#0b141a}
 (function(){
 'use strict';
 var W=1080,H=2340;
+/* v9.1: on a real phone the app must not draw a second phone around itself */
+var LIVE=(function(){try{
+  if(window.__standalone)return true;
+  if(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width||999,screen.height||999)<=560)return true;
+}catch(e){}return false;})();
+
 var $=function(s){return document.querySelector(s);};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
 function L2(ar,en){return state.uiLang==='en'?en:ar;}
@@ -234,7 +240,9 @@ var F={
 };
 
 var GEO={status:104,header:232,composer:184,pad:28,maxBubble:944,radius:20,lineH:58,metaH:40,gap:14,nav:126,pinH:84};
-function navH(){return state.navBar?GEO.nav:0;}
+function stH(){return (LIVE&&!EXPORTING)?0:GEO.status;}
+function nvH(){return (LIVE&&!EXPORTING)?0:GEO.nav;}
+function navH(){return state.navBar?nvH():0;}
 
 /* ================= text utils ================= */
 function isRTL(s){return /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(s||'');}
@@ -489,8 +497,9 @@ function drawIcons(ctx,c,bg,mid){
   ctx.restore();
 }
 function drawStatusBar(ctx,T,clock){
-  ctx.fillStyle=T.statusBg;ctx.fillRect(0,0,W,GEO.status);
-  var mid=GEO.status/2+1;
+  var sh=stH();if(sh<=0)return;
+  ctx.fillStyle=T.statusBg;ctx.fillRect(0,0,W,sh);
+  var mid=sh/2+1;
   ctx.textBaseline='middle';ctx.direction='ltr';ctx.textAlign='left';
   ctx.fillStyle=T.statusText;ctx.font=F.clock;
   ctx.fillText(barClock(clock||curClock()),42,mid);
@@ -535,7 +544,7 @@ function drawMediaChip(ctx,T,mid){
   return CL(s)||'';
 }
 function drawHeader(ctx,T){
-  var y0=GEO.status,h=GEO.header,mid=y0+h/2;
+  var y0=stH(),h=GEO.header,mid=y0+h/2;
   ctx.fillStyle=T.headerBg;ctx.fillRect(0,y0,W,h);
   var RTL=(state.chatLang==='ar');
   var start=function(v){return RTL?(W-v):v;};
@@ -1336,7 +1345,8 @@ function toggleEmoji(){emojiOpen()?closeEmoji():openEmoji();}
 
 /* ================= scenes ================= */
 function drawNavBar(ctx,bg,c){
-  var h=GEO.nav,y=H-h,mid=y+h/2;
+  var h=nvH();if(h<=0)return;
+  var y=H-h,mid=y+h/2;
   ctx.fillStyle=bg;ctx.fillRect(0,y,W,h);
   ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4.2;ctx.lineCap='round';ctx.lineJoin='round';
   rr(ctx,W*0.29-17,mid-17,34,34,8);ctx.fill();
@@ -1348,7 +1358,7 @@ function drawNavBar(ctx,bg,c){
 function drawChat(ctx){
   var T=theme();
   var pinH=(state.pinned&&String(state.pinned).trim())?GEO.pinH:0;
-  var chatTop=GEO.status+GEO.header;
+  var chatTop=stH()+GEO.header;
   var chatBot=H-navH()-GEO.composer,navTop=H-navH();
   ctx.fillStyle=T.chatBg;ctx.fillRect(0,chatTop,W,navTop-chatTop);
   if(state.wallpaper){
@@ -1600,8 +1610,13 @@ function layout(){
   var sa=saInsets();
   var vw=Math.max(200,window.innerWidth-sa.l-sa.r),vh=Math.max(320,window.innerHeight-sa.t-sa.b);
   var sc=Math.min(vw/W,vh/H);
-  view.style.width=Math.round(W*sc)+'px';
-  view.style.height=Math.round(H*sc)+'px';
+  if(LIVE){
+    view.style.width=vw+'px';
+    view.style.height=vh+'px';
+  }else{
+    view.style.width=Math.round(W*sc)+'px';
+    view.style.height=Math.round(H*sc)+'px';
+  }
   placeKb();
 }
 function placeKb(){
@@ -1667,7 +1682,7 @@ function openMenu(){
   var r=view.getBoundingClientRect();
   var mw=252;
   var x=(state.chatLang==='ar')?(r.left+8):(r.right-mw-8);
-  var y=r.top+(GEO.status+GEO.header)*(r.height/H)+6;
+  var y=r.top+(stH()+GEO.header)*(r.height/H)+6;
   var el=$('#menu');
   el.style.left=Math.max(6,Math.min(x,window.innerWidth-mw-6))+'px';
   el.style.top=y+'px';
@@ -1993,7 +2008,7 @@ function drawChatsList(ctx){
   var start=function(v){return RTL?(W-v):v;},end=function(v){return RTL?v:(W-v);};
   ctx.fillStyle=T.headerBg;ctx.fillRect(0,0,W,H);
   HIT.kb=null;
-  var y0=GEO.status,h=GEO.header,mid=y0+h/2;
+  var y0=stH(),h=GEO.header,mid=y0+h/2;
   drawStatusBar(ctx,T,curClock());
   var title=L2('واتساب','WhatsApp');
   ctx.fillStyle=T.headerText;ctx.font='600 52px '+SANS;
@@ -2051,7 +2066,7 @@ function drawChatsList(ctx){
     }
     HIT.chatRows.push({idx:i,x:0,y:yy,w:W,h:rowH});
   }
-  var fx=RTL?(W-96):96,fy=H-GEO.nav-116;
+  var fx=RTL?(W-96):96,fy=H-nvH()-116;
   ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=12;
   rr(ctx,fx-58,fy-58,116,116,34);ctx.fillStyle='#00a884';ctx.fill();ctx.restore();
   ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
@@ -2794,8 +2809,8 @@ function tabIcon(ctx,kind,cx,cy,c){
   ctx.restore();
 }
 function drawTabs(ctx,T,active){
-  var y=H-GEO.nav,mid=y+GEO.nav/2;
-  ctx.fillStyle=T.dark?'#0b141a':'#ffffff';ctx.fillRect(0,y,W,GEO.nav);
+  var y=H-nvH(),mid=y+nvH()/2;
+  ctx.fillStyle=T.dark?'#0b141a':'#ffffff';ctx.fillRect(0,y,W,nvH());
   var items=[['chat',L2('الدردشات','Chats')],['status',L2('التحديثات','Updates')],
              ['people',L2('المجتمعات','Communities')],['call',L2('المكالمات','Calls')]];
   var step=W/items.length;
@@ -2814,7 +2829,7 @@ function drawStatusList(ctx){
   var start=function(v){return RTL?(W-v):v;},end=function(v){return RTL?v:(W-v);};
   ctx.fillStyle=T.headerBg;ctx.fillRect(0,0,W,H);
   drawStatusBar(ctx,T,curClock());
-  var y0=GEO.status,h=GEO.header,mid=y0+h/2;
+  var y0=stH(),h=GEO.header,mid=y0+h/2;
   ctx.fillStyle=T.headerBg;ctx.fillRect(0,y0,W,h);
   HIT.kb=null;
   ctx.save();ctx.strokeStyle=T.headerIcon;ctx.lineWidth=4.4;ctx.lineCap='round';ctx.lineJoin='round';
