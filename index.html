@@ -587,7 +587,8 @@ function drawHeader(ctx,T){
   drawVideoIcon(ctx,dVideo,mid,T.headerIcon);
 
   HIT.av={x:avCx-avR-10,y:y0,w:avR*2+100,h:h};
-  HIT.back=RTL?{x:W-180,y:y0,w:180,h:h}:{x:0,y:y0,w:180,h:h};
+  HIT.avC={x:avCx,y:mid,r:avR};
+  HIT.back=RTL?{x:W-130,y:y0,w:130,h:h}:{x:0,y:y0,w:130,h:h};
   HIT.gInfo={x:start(250)-260,y:y0,w:300,h:h};
   HIT.dots={x:dDots-44,y:y0,w:88,h:h};
   HIT.phone={x:dPhone-44,y:y0,w:88,h:h};
@@ -1197,6 +1198,7 @@ function drawSendIcon(ctx,cx,cy,c){
   ctx.lineTo(cx-10,cy);ctx.closePath();ctx.fill();
   ctx.restore();
 }
+var focused=false,blink=true;
 function drawComposer(ctx,T){
   var top=H-navH()-GEO.composer;
   var RTL=(state.chatLang==='ar');
@@ -1498,7 +1500,7 @@ var state={
  contact:{name:'نور',photo:null,status:'online',statusCustom:''},
  chips:[],msgs:[],rules:[],defaultReply:'',replyDelay:3,showTyping:true,timeStep:1,
  typing:false,typingFrozen:false,callType:'voice',callDur:12,callClock:'',
- side:'out',scroll:0,selId:null,sheet:null,navBar:true,msgAnchor:'bottom',realMode:false,ring:false,
+ side:'out',scroll:0,selId:null,sheet:null,navBar:true,msgAnchor:'bottom',realMode:false,ring:true,
  kind:'dm',
  group:{name:'جروب العيلة',photo:null,showNames:true,members:[
    {id:'g1',name:'أحمد',color:'#e5711f'},{id:'g2',name:'سارة',color:'#1fa855'},{id:'g3',name:'محمد',color:'#0a7cc4'}]},
@@ -2551,6 +2553,9 @@ function handleTap(p){
     if(inHit(p,HIT.callTimer)){openSheet('call');return;}
     return;
   }
+  if(state.ring&&HIT.avC){var _dx=p.x-HIT.avC.x,_dy=p.y-HIT.avC.y,_dd=Math.sqrt(_dx*_dx+_dy*_dy);
+    if(_dd>HIT.avC.r-2&&_dd<=HIT.avC.r+14){state.scene='statusList';render();return;}}
+  if(inHit(p,HIT.av)){openSheet('contact');return;}
   if(inHit(p,HIT.back)){state.scene='chats';render();return;}
   if(inHit(p,HIT.gInfo)&&state.kind==='group'){openSheet('group');return;}
   if(inHit(p,HIT.emoji)){toggleEmoji();return;}
@@ -2563,7 +2568,6 @@ function handleTap(p){
   if(inHit(p,HIT.dots)){openMenu();return;}
   if(inHit(p,HIT.phone)){state.callType='voice';state.scene='call';render();return;}
   if(inHit(p,HIT.video)){state.callType='video';state.scene='call';render();return;}
-  if(inHit(p,HIT.av)){openSheet('contact');return;}
   for(var i=0;i<hitboxes.length;i++){
     if(inHit(p,hitboxes[i])){openSheet('msg',hitboxes[i].id);return;}
   }
@@ -2713,6 +2717,8 @@ if(qs.get('skin'))state.skin=qs.get('skin');
 if(qs.get('chat'))state.chatLang=qs.get('chat');
 if(qs.get('ui'))state.uiLang=qs.get('ui');
 if(qs.get('wall')==='0')state.wallpaper=false;
+if(qs.get('rm')==='1')state.realMode=true;
+if(qs.get('draft')!=null){var _d=qs.get('draft');setTimeout(function(){document.querySelector('#kb').value=_d;render();},60);}
 buildMenu();
 layout();
 render();
