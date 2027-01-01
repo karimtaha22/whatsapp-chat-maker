@@ -200,7 +200,7 @@ var THEMES={
   quoteBar:'#5b4ad6',quoteName:'#2b2a54',quoteText:'#54656f',quoteBg:'rgba(0,0,0,.04)',
   chipBg:'rgba(255,255,255,.93)',chipText:'#4a5c63',
   compBg:'#ffffff',compBorder:'#e7e7e7',compText:'#111b21',placeholder:'#8696a0',
-  micBg:'#00a884',micIcon:'#ffffff',compIcon:'#5b6b73',
+  micBg:'#141414',micIcon:'#ffffff',compIcon:'#5b6b73',
   headerStyle:'android',compStyle:'android',tail:true,dark:false},
  'android-dark':{key:'ad',
   statusBg:'#0b141a',statusIcon:'#e9edef',statusText:'#e9edef',
@@ -370,10 +370,10 @@ var ICONS=[
 function doodlePattern(ctx,T){
   var k=T.key;
   if(doodleCache[k])return doodleCache[k];
-  var S=440,cell=88,t=document.createElement('canvas');
+  var S=370,cell=74,t=document.createElement('canvas');
   t.width=S;t.height=S;
   var g=t.getContext('2d');
-  g.strokeStyle=T.doodle;g.lineWidth=2.9;g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle=T.doodle;g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';
   var seed=24681357;
   function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
   var n=5;
@@ -387,7 +387,7 @@ function doodlePattern(ctx,T){
       g.rotate((rnd()-0.5)*0.7);
       var sc=0.92+rnd()*0.36;
       g.scale(sc,sc);
-      ICONS[i](g,23);
+      ICONS[i](g,20);
       g.restore();
     }
   }
@@ -551,7 +551,7 @@ function drawHeader(ctx,T){
   var end=function(v){return RTL?v:(W-v);};
   var ios=(T.headerStyle==='ios');
 
-  ctx.save();ctx.strokeStyle=T.headerIcon;ctx.lineWidth=5.2;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.strokeStyle=T.headerIcon;ctx.lineWidth=4.6;ctx.lineCap='round';ctx.lineJoin='round';
   var bx=start(44);
   ctx.beginPath();
   if(RTL){ctx.moveTo(bx-17,mid-18);ctx.lineTo(bx+9,mid);ctx.lineTo(bx-17,mid+18);ctx.moveTo(bx+9,mid);ctx.lineTo(bx-30,mid);}
@@ -595,24 +595,41 @@ function drawHeader(ctx,T){
 
   ctx.fillStyle=T.hairline;ctx.fillRect(0,y0+h-1.4,W,1.4);
 }
-function drawPhoneIcon(ctx,cx,cy,c){
-  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.beginPath();
-  ctx.moveTo(cx-18,cy-19);
-  ctx.quadraticCurveTo(cx-23,cy-2,cx-2,cy+16);
-  ctx.quadraticCurveTo(cx+10,cy+25,cx+18,cy+19);
-  ctx.lineTo(cx+13,cy+8);
-  ctx.lineTo(cx+2,cy+12);
-  ctx.quadraticCurveTo(cx-9,cy+6,cx-10,cy-4);
-  ctx.lineTo(cx-5,cy-13);
-  ctx.closePath();ctx.fill();
+
+/* ---- real WhatsApp icon geometry (24x24 viewBox SVG paths, Path2D) ---- */
+var ICON_PATHS={
+  videocam:'M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z',
+  call:'M6.54 5c.06.89.21 1.76.45 2.59l-1.2 1.2c-.41-1.2-.67-2.47-.76-3.79h1.51m9.86 12.02c.85.24 1.72.39 2.6.45v1.49c-1.32-.09-2.59-.35-3.8-.75l1.2-1.19M7.5 3H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.49c0-.55-.45-1-1-1-1.24 0-2.45-.2-3.57-.57-.1-.04-.21-.05-.31-.05-.26 0-.51.1-.71.29l-2.2 2.2c-2.83-1.45-5.15-3.76-6.59-6.59l2.2-2.2c.28-.28.36-.67.25-1.02C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1z',
+  attach:'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
+  camera:'M20 5h-3.17L15 3H9L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 14H4V7h4.05l1.83-2h4.24l1.83 2H20v12zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z',
+  mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zM17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z',
+  send:'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z'
+};
+var _p2d={};
+function icoPath(d){
+  var k=d;
+  if(_p2d[k])return _p2d[k];
+  var pa=new Path2D(d);
+  _p2d[k]=pa;return pa;
+}
+function ico(ctx,cx,cy,size,d,color,rot){
+  var pa=icoPath(ICON_PATHS[d]||d);
+  ctx.save();
+  ctx.translate(cx,cy);
+  if(rot)ctx.rotate(rot);
+  var sc=size/24;
+  ctx.scale(sc,sc);
+  ctx.translate(-12,-12);
+  ctx.fillStyle=color;
+  ctx.fill(pa);
   ctx.restore();
 }
+
+function drawPhoneIcon(ctx,cx,cy,c){
+  ico(ctx,cx,cy,36,'call',c);
+}
 function drawVideoIcon(ctx,cx,cy,c){
-  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
-  rr(ctx,cx-21,cy-13,29,26,7);ctx.fill();
-  ctx.beginPath();ctx.moveTo(cx+9,cy-2);ctx.lineTo(cx+21,cy-10);ctx.lineTo(cx+21,cy+10);ctx.lineTo(cx+9,cy+2);ctx.closePath();ctx.fill();
-  ctx.restore();
+  ico(ctx,cx,cy,37,'videocam',c);
 }
 function drawDots(ctx,cx,cy,c){
   ctx.save();ctx.fillStyle=c;
@@ -1253,65 +1270,25 @@ function drawComposer(ctx,T){
   HIT.send={x:micCx-micR-6,y:mid-micR-6,w:(micR+6)*2,h:(micR+6)*2};
 }
 function drawEmojiIcon(ctx,cx,cy,c){
-  /* WhatsApp smiley inside a speech bubble with a folded bottom-right corner */
-  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=5.2;ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.beginPath();
-  ctx.moveTo(cx-12,cy-27);
-  ctx.lineTo(cx+7,cy-27);
-  ctx.quadraticCurveTo(cx+26,cy-27,cx+26,cy-8);
-  ctx.lineTo(cx+26,cy+5);
-  ctx.lineTo(cx+5,cy+26);
-  ctx.lineTo(cx-12,cy+26);
-  ctx.quadraticCurveTo(cx-26,cy+26,cx-26,cy+8);
-  ctx.lineTo(cx-26,cy-9);
-  ctx.quadraticCurveTo(cx-26,cy-27,cx-12,cy-27);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(cx+5,cy+26);
-  ctx.lineTo(cx+5,cy+11);
-  ctx.quadraticCurveTo(cx+5,cy+5,cx+11,cy+5);
-  ctx.lineTo(cx+26,cy+5);
-  ctx.stroke();
-  ctx.beginPath();ctx.arc(cx-9,cy-6,3.7,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(cx+7,cy-6,3.7,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(cx-1,cy+1,12,0.18*Math.PI,0.82*Math.PI,false);ctx.stroke();
+  /* WhatsApp sticker/emoji icon: rounded square face with pencil at lower-left */
+  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4.6;ctx.lineCap='round';ctx.lineJoin='round';
+  rr(ctx,cx-15,cy-17,33,33,10);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx-7,cy-5,2.7,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+6,cy-5,2.7,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+0.5,cy-1,9,0.16*Math.PI,0.84*Math.PI,false);ctx.stroke();
+  /* pencil over the lower-left corner */
+  ctx.beginPath();ctx.moveTo(cx-27,cy+29);ctx.lineTo(cx-13,cy+15);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-27,cy+29);ctx.lineTo(cx-23,cy+25);ctx.stroke();
   ctx.restore();
 }
 function drawClipIcon(ctx,cx,cy,c){
-  /* vertical paperclip: outer U + inner wire, like WhatsApp's attach icon */
-  ctx.save();ctx.strokeStyle=c;ctx.lineWidth=5.2;ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.beginPath();
-  ctx.moveTo(cx,cy+9);
-  ctx.lineTo(cx,cy-17);
-  ctx.arc(cx-6.5,cy-17,6.5,0,Math.PI,true);
-  ctx.lineTo(cx-13.5,cy+10);
-  ctx.arc(cx,cy+10,13.5,Math.PI,0,true);
-  ctx.lineTo(cx+13.5,cy-7);
-  ctx.stroke();
-  ctx.restore();
+  ico(ctx,cx,cy,40,'attach',c);
 }
 function drawCameraIcon(ctx,cx,cy,c){
-  /* camera outline: rounded body, flat viewfinder bump, lens */
-  ctx.save();ctx.strokeStyle=c;ctx.lineWidth=5.2;ctx.lineCap='round';ctx.lineJoin='round';
-  rr(ctx,cx-27,cy-15,54,37,7);ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(cx-13,cy-15);
-  ctx.lineTo(cx-11,cy-21);
-  ctx.quadraticCurveTo(cx-10,cy-23,cx-7.5,cy-23);
-  ctx.lineTo(cx+3,cy-23);
-  ctx.quadraticCurveTo(cx+5.5,cy-23,cx+6.5,cy-21);
-  ctx.lineTo(cx+8.5,cy-15);
-  ctx.stroke();
-  ctx.beginPath();ctx.arc(cx,cy+3.5,9.6,0,7);ctx.stroke();
-  ctx.restore();
+  ico(ctx,cx,cy,40,'camera',c);
 }
 function drawMicIcon(ctx,cx,cy,c){
-  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=3;ctx.lineCap='round';
-  rr(ctx,cx-7,cy-17,14,21,7);ctx.fill();
-  ctx.beginPath();ctx.arc(cx,cy-1,12,0.15,Math.PI-0.15);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(cx,cy+12);ctx.lineTo(cx,cy+18);ctx.stroke();
-  ctx.restore();
+  ico(ctx,cx,cy,40,'mic',c);
 }
 
 /* ================= emoji picker ================= */
