@@ -641,7 +641,7 @@ function fmtSize(b){
   return b+' B';
 }
 function measureMsg(ctx,m,gf){
-  var padX=22,padT=17,padB=14;
+  var padX=24,padT=22,padB=18;
   var maxContent=GEO.maxBubble-padX*2;
   var o={padX:padX,padT:padT,padB:padB,lines:[],qLines:[],qH:0,qW:0,media:null,file:null,overlay:false};
   var first=!(gf&&gf.first===false), last=!(gf&&gf.last===false);
