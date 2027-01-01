@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- صانع الشات — v9 (PWA) -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -588,7 +589,8 @@ function drawHeader(ctx,T){
   drawVideoIcon(ctx,dVideo,mid,T.headerIcon);
 
   HIT.av={x:avCx-avR-10,y:y0,w:avR*2+100,h:h};
-  HIT.back=RTL?{x:W-180,y:y0,w:180,h:h}:{x:0,y:y0,w:180,h:h};
+  HIT.avC={x:avCx,y:mid,r:avR};
+  HIT.back=RTL?{x:W-130,y:y0,w:130,h:h}:{x:0,y:y0,w:130,h:h};
   HIT.gInfo={x:start(250)-260,y:y0,w:300,h:h};
   HIT.dots={x:dDots-44,y:y0,w:88,h:h};
   HIT.phone={x:dPhone-44,y:y0,w:88,h:h};
@@ -597,42 +599,42 @@ function drawHeader(ctx,T){
   ctx.fillStyle=T.hairline;ctx.fillRect(0,y0+h-1.4,W,1.4);
 }
 
-    /* ---- real WhatsApp icon geometry (24x24 viewBox SVG paths, Path2D) ---- */
-    var ICON_PATHS={
-      videocam:'M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z',
-      call:'M6.54 5c.06.89.21 1.76.45 2.59l-1.2 1.2c-.41-1.2-.67-2.47-.76-3.79h1.51m9.86 12.02c.85.24 1.72.39 2.6.45v1.49c-1.32-.09-2.59-.35-3.8-.75l1.2-1.19M7.5 3H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.49c0-.55-.45-1-1-1-1.24 0-2.45-.2-3.57-.57-.1-.04-.21-.05-.31-.05-.26 0-.51.1-.71.29l-2.2 2.2c-2.83-1.45-5.15-3.76-6.59-6.59l2.2-2.2c.28-.28.36-.67.25-1.02C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1z',
-      attach:'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
-      camera:'M20 5h-3.17L15 3H9L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 14H4V7h4.05l1.83-2h4.24l1.83 2H20v12zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z',
-      mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zM17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z',
-      send:'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z'
-    };
-    var _p2d={};
-    function icoPath(d){
-      var k=d;
-      if(_p2d[k])return _p2d[k];
-      var pa=new Path2D(d);
-      _p2d[k]=pa;return pa;
-    }
-    function ico(ctx,cx,cy,size,d,color,rot){
-      var pa=icoPath(ICON_PATHS[d]||d);
-      ctx.save();
-      ctx.translate(cx,cy);
-      if(rot)ctx.rotate(rot);
-      var sc=size/24;
-      ctx.scale(sc,sc);
-      ctx.translate(-12,-12);
-      ctx.fillStyle=color;
-      ctx.fill(pa);
-      ctx.restore();
-    }
-    
+/* ---- real WhatsApp icon geometry (24x24 viewBox SVG paths, Path2D) ---- */
+var ICON_PATHS={
+  videocam:'M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z',
+  call:'M6.54 5c.06.89.21 1.76.45 2.59l-1.2 1.2c-.41-1.2-.67-2.47-.76-3.79h1.51m9.86 12.02c.85.24 1.72.39 2.6.45v1.49c-1.32-.09-2.59-.35-3.8-.75l1.2-1.19M7.5 3H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.49c0-.55-.45-1-1-1-1.24 0-2.45-.2-3.57-.57-.1-.04-.21-.05-.31-.05-.26 0-.51.1-.71.29l-2.2 2.2c-2.83-1.45-5.15-3.76-6.59-6.59l2.2-2.2c.28-.28.36-.67.25-1.02C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1z',
+  attach:'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
+  camera:'M20 5h-3.17L15 3H9L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 14H4V7h4.05l1.83-2h4.24l1.83 2H20v12zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z',
+  mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zM17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z',
+  send:'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z'
+};
+var _p2d={};
+function icoPath(d){
+  var k=d;
+  if(_p2d[k])return _p2d[k];
+  var pa=new Path2D(d);
+  _p2d[k]=pa;return pa;
+}
+function ico(ctx,cx,cy,size,d,color,rot){
+  var pa=icoPath(ICON_PATHS[d]||d);
+  ctx.save();
+  ctx.translate(cx,cy);
+  if(rot)ctx.rotate(rot);
+  var sc=size/24;
+  ctx.scale(sc,sc);
+  ctx.translate(-12,-12);
+  ctx.fillStyle=color;
+  ctx.fill(pa);
+  ctx.restore();
+}
+
 function drawPhoneIcon(ctx,cx,cy,c){
-      ico(ctx,cx,cy,36,'call',c);
-    }
-    function drawVideoIcon(ctx,cx,cy,c){
-      ico(ctx,cx,cy,37,'videocam',c);
-    }
-    function drawDots(ctx,cx,cy,c){
+  ico(ctx,cx,cy,36,'call',c);
+}
+function drawVideoIcon(ctx,cx,cy,c){
+  ico(ctx,cx,cy,37,'videocam',c);
+}
+function drawDots(ctx,cx,cy,c){
   ctx.save();ctx.fillStyle=c;
   for(var i=-1;i<2;i++){ctx.beginPath();ctx.arc(cx,cy+i*15,4.8,0,7);ctx.fill();}
   ctx.restore();
@@ -1198,6 +1200,7 @@ function drawSendIcon(ctx,cx,cy,c){
   ctx.lineTo(cx-10,cy);ctx.closePath();ctx.fill();
   ctx.restore();
 }
+var focused=false,blink=true;
 function drawComposer(ctx,T){
   var top=H-navH()-GEO.composer;
   var RTL=(state.chatLang==='ar');
@@ -1271,27 +1274,27 @@ function drawComposer(ctx,T){
   HIT.send={x:micCx-micR-6,y:mid-micR-6,w:(micR+6)*2,h:(micR+6)*2};
 }
 function drawEmojiIcon(ctx,cx,cy,c){
-      /* WhatsApp sticker/emoji icon: rounded square face with pencil at lower-left */
-      ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4.6;ctx.lineCap='round';ctx.lineJoin='round';
-      rr(ctx,cx-15,cy-17,33,33,10);ctx.stroke();
-      ctx.beginPath();ctx.arc(cx-7,cy-5,2.7,0,7);ctx.fill();
-      ctx.beginPath();ctx.arc(cx+6,cy-5,2.7,0,7);ctx.fill();
-      ctx.beginPath();ctx.arc(cx+0.5,cy-1,9,0.16*Math.PI,0.84*Math.PI,false);ctx.stroke();
-      /* pencil over the lower-left corner */
-      ctx.beginPath();ctx.moveTo(cx-27,cy+29);ctx.lineTo(cx-13,cy+15);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(cx-27,cy+29);ctx.lineTo(cx-23,cy+25);ctx.stroke();
-      ctx.restore();
-    }
-    function drawClipIcon(ctx,cx,cy,c){
-      ico(ctx,cx,cy,40,'attach',c);
-    }
-    function drawCameraIcon(ctx,cx,cy,c){
-      ico(ctx,cx,cy,40,'camera',c);
-    }
-    function drawMicIcon(ctx,cx,cy,c){
-      ico(ctx,cx,cy,40,'mic',c);
-    }
-    
+  /* WhatsApp sticker/emoji icon: rounded square face with pencil at lower-left */
+  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4.6;ctx.lineCap='round';ctx.lineJoin='round';
+  rr(ctx,cx-15,cy-17,33,33,10);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx-7,cy-5,2.7,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+6,cy-5,2.7,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+0.5,cy-1,9,0.16*Math.PI,0.84*Math.PI,false);ctx.stroke();
+  /* pencil over the lower-left corner */
+  ctx.beginPath();ctx.moveTo(cx-27,cy+29);ctx.lineTo(cx-13,cy+15);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-27,cy+29);ctx.lineTo(cx-23,cy+25);ctx.stroke();
+  ctx.restore();
+}
+function drawClipIcon(ctx,cx,cy,c){
+  ico(ctx,cx,cy,40,'attach',c);
+}
+function drawCameraIcon(ctx,cx,cy,c){
+  ico(ctx,cx,cy,40,'camera',c);
+}
+function drawMicIcon(ctx,cx,cy,c){
+  ico(ctx,cx,cy,40,'mic',c);
+}
+
 /* ================= emoji picker ================= */
 var EMOJIS=('😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👻 💀 👽 🤖 💩 😺 😸 😹 😻 😼 😽 🙀 😿 😾 '
  +'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 👍 👎 👌 ✌️ 🤞 🤟 🤘 👊 ✊ 👏 🙌 🙏 💪 ☝️ 👆 👇 👈 👉 ✋ 🤚 🖖 ✍️ 💅 🔥 ✨ ⭐ 🌟 💫 ⚡ 💥 💯 🎉 🎊 🎁 🌹 🌸 🌺 🌻 🌷 🍀 🌙 ☀️ ☕ 🍕 🍔 🍟 🍰 🎂 🍫 🍿 🍩 🍎 🍉 🍓 🥤 🍺 🎈 🎵 🎶 📱 💻 📷 ⏰ 🚗 ✈️ 🏠 💰 💸 ✅ ❌ ⚠️ 🔒').split(' ');
@@ -1499,7 +1502,7 @@ var state={
  contact:{name:'نور',photo:null,status:'online',statusCustom:''},
  chips:[],msgs:[],rules:[],defaultReply:'',replyDelay:3,showTyping:true,timeStep:1,
  typing:false,typingFrozen:false,callType:'voice',callDur:12,callClock:'',
- side:'out',scroll:0,selId:null,sheet:null,navBar:true,msgAnchor:'bottom',realMode:false,ring:false,
+ side:'out',scroll:0,selId:null,sheet:null,navBar:true,msgAnchor:'bottom',realMode:false,ring:true,
  kind:'dm',
  group:{name:'جروب العيلة',photo:null,showNames:true,members:[
    {id:'g1',name:'أحمد',color:'#e5711f'},{id:'g2',name:'سارة',color:'#1fa855'},{id:'g3',name:'محمد',color:'#0a7cc4'}]},
@@ -2552,6 +2555,9 @@ function handleTap(p){
     if(inHit(p,HIT.callTimer)){openSheet('call');return;}
     return;
   }
+  if(state.ring&&HIT.avC){var _dx=p.x-HIT.avC.x,_dy=p.y-HIT.avC.y,_dd=Math.sqrt(_dx*_dx+_dy*_dy);
+    if(_dd>HIT.avC.r-2&&_dd<=HIT.avC.r+14){state.scene='statusList';render();return;}}
+  if(inHit(p,HIT.av)){openSheet('contact');return;}
   if(inHit(p,HIT.back)){state.scene='chats';render();return;}
   if(inHit(p,HIT.gInfo)&&state.kind==='group'){openSheet('group');return;}
   if(inHit(p,HIT.emoji)){toggleEmoji();return;}
@@ -2564,7 +2570,6 @@ function handleTap(p){
   if(inHit(p,HIT.dots)){openMenu();return;}
   if(inHit(p,HIT.phone)){state.callType='voice';state.scene='call';render();return;}
   if(inHit(p,HIT.video)){state.callType='video';state.scene='call';render();return;}
-  if(inHit(p,HIT.av)){openSheet('contact');return;}
   for(var i=0;i<hitboxes.length;i++){
     if(inHit(p,hitboxes[i])){openSheet('msg',hitboxes[i].id);return;}
   }
@@ -2714,6 +2719,8 @@ if(qs.get('skin'))state.skin=qs.get('skin');
 if(qs.get('chat'))state.chatLang=qs.get('chat');
 if(qs.get('ui'))state.uiLang=qs.get('ui');
 if(qs.get('wall')==='0')state.wallpaper=false;
+if(qs.get('rm')==='1')state.realMode=true;
+if(qs.get('draft')!=null){var _d=qs.get('draft');setTimeout(function(){document.querySelector('#kb').value=_d;render();},60);}
 buildMenu();
 layout();
 render();
