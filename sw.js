@@ -1,6 +1,6 @@
 /* صانع الشات — service worker (v9)
    Everything is precached on install so the app runs fully offline after the first load. */
-const CACHE = 'chat-maker-v9-2';
+const CACHE = 'chat-maker-v9-3';
 const ASSETS = [
   './',
   './index.html',
@@ -34,6 +34,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // preview path must never be served from or written to the cache
+  if (url.pathname.indexOf('/v10/') !== -1) return;
 
   // navigations: network first so updates land, cache as the offline fallback
   if (req.mode === 'navigate') {

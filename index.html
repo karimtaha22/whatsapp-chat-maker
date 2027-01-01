@@ -596,7 +596,7 @@ function drawHeader(ctx,T){
   ctx.fillStyle=T.hairline;ctx.fillRect(0,y0+h-1.4,W,1.4);
 }
 function drawPhoneIcon(ctx,cx,cy,c){
-  ctx.save();ctx.strokeStyle=c;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
   ctx.beginPath();
   ctx.moveTo(cx-18,cy-19);
   ctx.quadraticCurveTo(cx-23,cy-2,cx-2,cy+16);
@@ -605,18 +605,18 @@ function drawPhoneIcon(ctx,cx,cy,c){
   ctx.lineTo(cx+2,cy+12);
   ctx.quadraticCurveTo(cx-9,cy+6,cx-10,cy-4);
   ctx.lineTo(cx-5,cy-13);
-  ctx.closePath();ctx.stroke();
+  ctx.closePath();ctx.fill();
   ctx.restore();
 }
 function drawVideoIcon(ctx,cx,cy,c){
-  ctx.save();ctx.strokeStyle=c;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
-  rr(ctx,cx-21,cy-13,29,26,7);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(cx+9,cy-2);ctx.lineTo(cx+21,cy-10);ctx.lineTo(cx+21,cy+10);ctx.lineTo(cx+9,cy+2);ctx.closePath();ctx.stroke();
+  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+  rr(ctx,cx-21,cy-13,29,26,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx+9,cy-2);ctx.lineTo(cx+21,cy-10);ctx.lineTo(cx+21,cy+10);ctx.lineTo(cx+9,cy+2);ctx.closePath();ctx.fill();
   ctx.restore();
 }
 function drawDots(ctx,cx,cy,c){
   ctx.save();ctx.fillStyle=c;
-  for(var i=-1;i<2;i++){ctx.beginPath();ctx.arc(cx,cy+i*14,4.2,0,7);ctx.fill();}
+  for(var i=-1;i<2;i++){ctx.beginPath();ctx.arc(cx,cy+i*15,4.8,0,7);ctx.fill();}
   ctx.restore();
 }
 
@@ -2600,7 +2600,7 @@ view.addEventListener('pointerdown',function(e){
 view.addEventListener('pointermove',function(e){
   if(!drag)return;
   var dy=e.clientY-drag.cy,dx=e.clientX-drag.cx;
-  if(Math.abs(dy)>10||Math.abs(dx)>10)drag.moved=true;
+  if(Math.abs(dy)>14||Math.abs(dx)>14)drag.moved=true;
   if(drag.moved&&state.scene==='chat'){
     state.scroll=Math.max(0,Math.min(SCROLL_MAX,drag.scroll+dy/drag.scale));
     render();
@@ -2691,9 +2691,11 @@ $('#sheetBody').addEventListener('click',sheetEvt);
 $('#shClose').addEventListener('click',closeSheet);
 $('#sheetMask').addEventListener('click',closeSheet);
 $('#menuMask').addEventListener('click',closeMenu);
-$('#menu').addEventListener('click',function(e){
+var menuBusy=false;
+$('#menu').addEventListener('pointerup',function(e){
   var b=e.target.closest('[data-m]');
   if(!b)return;
+  if(menuBusy)return; menuBusy=true; setTimeout(function(){menuBusy=false;},350);
   var k=b.dataset.m;
   closeMenu();
   if(k==='install'){if(window.__installApp)window.__installApp();return;}
