@@ -3204,6 +3204,16 @@ if(!standalone&&isIOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent)){ w
 /* dev/test hook: ?install=1 makes the menu entry show up */
 if(new URLSearchParams(location.search).get('install')==='1'){ window.__installable=true; }
 
+/* ---- one-time reload when an updated worker takes over ---- */
+if('serviceWorker' in navigator){
+  var hadController=!!navigator.serviceWorker.controller, reloadedOnce=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadController||reloadedOnce)return;
+    reloadedOnce=true;
+    location.reload();
+  });
+}
+
 /* ---- launch screen ---- */
 var splash=document.getElementById('splash');
 function hideSplash(){
