@@ -230,16 +230,16 @@ var THEMES={
 
 var SANS='Roboto,"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic","Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Noto Emoji","Noto Sans","Helvetica Neue",Arial,sans-serif';
 var F={
-  body:'400 41px '+SANS, meta:'400 30px '+SANS, del:'italic 400 40px '+SANS,
-  qName:'600 35px '+SANS, qText:'400 34px '+SANS,
-  name:'500 46px '+SANS, sub:'400 30px '+SANS,
-  chip:'500 34px '+SANS, comp:'400 42px '+SANS, clock:'500 42px '+SANS,
+  body:'400 36px '+SANS, meta:'400 26px '+SANS, del:'italic 400 35px '+SANS,
+  qName:'600 31px '+SANS, qText:'400 30px '+SANS,
+  name:'500 42px '+SANS, sub:'400 27px '+SANS,
+  chip:'500 31px '+SANS, comp:'400 38px '+SANS, clock:'500 38px '+SANS,
   fileName:'600 33px '+SANS, fileSize:'400 27px '+SANS,
   side:'600 30px '+SANS,
-  gname:'600 35px '+SANS, stName:'600 46px '+SANS
+  gname:'600 32px '+SANS, stName:'600 42px '+SANS
 };
 
-var GEO={status:104,header:232,composer:184,pad:28,maxBubble:944,radius:20,lineH:58,metaH:40,gap:14,nav:126,pinH:84};
+var GEO={status:104,header:250,composer:184,pad:26,maxBubble:944,radius:22,lineH:52,metaH:36,gap:12,nav:126,pinH:84};
 function stH(){return (LIVE&&!EXPORTING)?0:GEO.status;}
 function nvH(){return (LIVE&&!EXPORTING)?0:GEO.nav;}
 function navH(){return state.navBar?nvH():0;}
@@ -1521,7 +1521,7 @@ var state={
  contact:{name:'نور',photo:null,status:'online',statusCustom:''},
  chips:[],msgs:[],rules:[],defaultReply:'',replyDelay:3,showTyping:true,timeStep:1,
  typing:false,typingFrozen:false,callType:'voice',callDur:12,callClock:'',
- side:'out',scroll:0,selId:null,sheet:null,navBar:true,msgAnchor:'bottom',realMode:false,ring:true,
+ side:'out',scroll:0,selId:null,sheet:null,navBar:true,msgAnchor:'bottom',realMode:false,ring:false,
  kind:'dm',
  group:{name:'جروب العيلة',photo:null,showNames:true,members:[
    {id:'g1',name:'أحمد',color:'#e5711f'},{id:'g2',name:'سارة',color:'#1fa855'},{id:'g3',name:'محمد',color:'#0a7cc4'}]},
